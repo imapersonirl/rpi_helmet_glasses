@@ -1,0 +1,37 @@
+# using rpicam-hello to show display window
+# https://www.raspberrypi.com/documentation/computers/camera_software.html#info-text
+# https://www.thedigitalpictureframe.com/ultimate-guide-systemd-autostart-scripts-raspberry-pi/
+
+rpicam-hello --timeout 0 -f --rotation 90 --viewfinder-width 1920 --viewfinder-height 1080 --framerate 30 
+
+
+#commands:
+# -f is fullscreen
+# --timeout 0 is to disable timeout
+# rpicam-vid --width 1920 --height 1080 (for setting resolution)
+# rpicam-hello --framerate 24 (or whatever, pull camera info. Default is 30)
+# rpicam-hello --rotation 180 (rotate image)
+# rpicam-hello --roi 0.25,0.25,0.5,0.5 (crops field of view to remove helmet)
+# rpicam-hello --contrast 1.0 (changes contrast)
+# rpicam-hello --brightness 0.5
+# rpicam-hello --saturation 1.2
+
+rpicam-hello --viewfinder-width 1920 --viewfinder-height 1080 --framerate 50 --preview 0,0,1920,1080 -t 0
+
+
+# to get this setup, into rpi:
+sudo nano /etc/systemd/system/glasses_monitor.service
+
+
+
+[Unit]
+Description=Run Pi Camera as glasses monitor
+After=multi-user.target
+
+[Service]
+Type=simple
+User=pi
+Restart=on-failure
+ExecStart=rpicam-vid -n -t 0 --inline --listen -o tcp://0.0.0.0:4567
+
+[Install]
